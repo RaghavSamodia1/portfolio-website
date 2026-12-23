@@ -1,0 +1,106 @@
+---
+import { person } from '../config';
+import { url } from '../lib/url';
+
+const links = [
+  { text: 'LinkedIn', href: person.linkedin },
+  { text: 'Behance', href: person.behance },
+  { text: 'GitHub', href: person.github },
+].filter((l) => l.href);
+---
+
+<footer id="contact">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p class="email"><a href={`mailto:${person.email}`}>{person.email}</a></p>
+    <ul class="ways">
+      <li><copy-button data-text={person.email}><button type="button">Copy email</button></copy-button></li>
+      <li><a href={`tel:${person.phone.replace(/\s/g, '')}`}>{person.phone}</a></li>
+      <li><a href={url(person.resume)} download>Download résumé</a></li>
+      {
+        links.map((l) => (
+          <li>
+            <a href={l.href}>{l.text}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</footer>
+
+<style>
+  footer {
+    background: var(--ink);
+    color: #fff;
+    container: foot / inline-size;
+  }
+  .wrap {
+    padding-block: clamp(48px, 7vw, 104px) clamp(40px, 5vw, 72px);
+  }
+  h2 {
+    font-size: clamp(24px, 2.4vw, 34px);
+  }
+  .email {
+    margin-top: 0.12em;
+    font-size: min(9.8cqi, 166px);
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+  .email a {
+    display: inline-block;
+    padding-block: 6px;
+    text-decoration-thickness: 0.05em;
+    text-underline-offset: 0.12em;
+  }
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 36px;
+    margin-top: clamp(20px, 2.6vw, 40px);
+    font-size: clamp(18px, 1.6vw, 22px);
+    font-weight: 600;
+  }
+  .ways :is(a, button) {
+    display: inline-block;
+    padding: 10px 0;
+  }
+  button {
+    border: 0;
+    background: none;
+    font-weight: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.2em;
+  }
+  button:hover {
+    text-decoration-thickness: 0.16em;
+  }
+  button:active {
+    opacity: 0.55;
+  }
+</style>
+
+<script>
+  class CopyButton extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector('button')!;
+      const label = button.textContent!;
+      let back = 0;
+      button.addEventListener('click', async () => {
+        clearTimeout(back);
+        try {
+          await navigator.clipboard.writeText(this.dataset.text!);
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Couldn’t copy';
+        }
+        back = window.setTimeout(() => (button.textContent = label), 1800);
+      });
+      button.setAttribute('aria-live', 'polite');
+    }
+  }
+  if (!customElements.get('copy-button')) customElements.define('copy-button', CopyButton);
+</script>

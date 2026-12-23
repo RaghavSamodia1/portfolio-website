@@ -1,0 +1,72 @@
+---
+// A few scores, longest first. The one that won is in the project's colour.
+interface Props {
+  title: string;
+  rows: { label: string; value: number; won?: boolean }[];
+  color: string;
+}
+const { title, rows, color } = Astro.props;
+const max = Math.max(...rows.map((r) => r.value));
+---
+
+<figure style={{ '--color': color }}>
+  <figcaption>{title}</figcaption>
+  <table>
+    <tbody>
+      {
+        rows.map((r) => (
+          <tr class:list={{ won: r.won }}>
+            <th scope="row">{r.label}</th>
+            <td>
+              <span class="bar" style={{ width: `calc((100% - 2.4em) * ${r.value / max})` }} />
+              <span class="value">{r.value}</span>
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</figure>
+
+<style>
+  figcaption {
+    font-weight: 700;
+  }
+  @media (max-width: 899px) {
+    figure {
+      padding-inline: var(--pad);
+    }
+  }
+  table {
+    width: 100%;
+    margin-top: 12px;
+    border-collapse: collapse;
+  }
+  th {
+    width: 1%;
+    padding: 7px 18px 7px 0;
+    font-weight: 400;
+    text-align: left;
+    white-space: nowrap;
+  }
+  td {
+    padding: 7px 0;
+  }
+  .bar {
+    display: inline-block;
+    height: 22px;
+    vertical-align: middle;
+    background: #aab0bb;
+    border-radius: 0 4px 4px 0;
+  }
+  .value {
+    margin-left: 0.5em;
+    vertical-align: middle;
+  }
+  .won .bar {
+    background: var(--color);
+  }
+  .won :is(th, .value) {
+    font-weight: 700;
+  }
+</style>

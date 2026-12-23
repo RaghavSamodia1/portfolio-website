@@ -1,0 +1,82 @@
+---
+order: 4
+name: Talk Timer
+line: Keeps a talk on time. Light first, sound last.
+summary: A timer for design juries and conferences. It stands in front of the panel, warns the speaker with light, and saves sound for the very end.
+year: '2025'
+role: Research, interaction and product design, prototype
+now: Working prototype
+facts:
+  - label: School
+    value: IDC School of Design, IIT Bombay. Guide, Prof. R Sandesh
+ground: var(--timer)
+toy: timer
+cover:
+  kind: sketches
+  images:
+    - ../../assets/timer/room.png
+  alt: A drawing of the review room, with the table in the middle, a screen on the left wall and a bigger one on the right
+---
+
+import Bars from '../../components/Bars.astro';
+import Decision from '../../components/Decision.astro';
+import Ideas from '../../components/Ideas.astro';
+import Three from '../../components/Three.astro';
+import TryIt from '../../components/TryIt.astro';
+import biScreen from '../../assets/timer/bi-screen.png';
+import dice from '../../assets/timer/dice.png';
+import dotMatrix from '../../assets/timer/dot-matrix.png';
+import encourage from '../../assets/timer/encourage.png';
+import speeder from '../../assets/timer/speeder.png';
+import wheel from '../../assets/timer/wheel.png';
+
+<Three
+  problem="People lose track of time once they start speaking, then rush the ending. Panels were holding up sheets of A4: “5 minutes left”, “1 minute”, “Wrap up”."
+  did="I interviewed students, faculty and teaching assistants, sat in on reviews, mapped the room, scored six ideas and built a prototype."
+  result="A working prototype with a screen, five buttons, a dial and a light strip, run by an Arduino."
+/>
+
+<Decision title="Put it where the speaker already looks">
+  Speakers look at the panel, not at their laptop. I scored three places in the room against ten criteria. In front of the panel won: it is in the speaker’s line of sight, and the panel can reach the buttons.
+
+  <Bars
+    slot="media"
+    title="Weighted score for each place"
+    color="#c8372d"
+    rows={[
+      { label: 'In front of the panel', value: 39, won: true },
+      { label: 'In front of the speaker', value: 26 },
+      { label: 'Middle of the room', value: 4 },
+    ]}
+  />
+</Decision>
+
+<Decision title="Six ideas, one list" wide>
+  Each idea went through the same weighted list, with cost added. Time Speeder came first and Bi-Screen second. They were the easiest for the panel to read and had the clearest warnings.
+
+  <Ideas
+    slot="media"
+    ideas={[
+      { name: 'Time Speeder', place: 'First', src: speeder },
+      { name: 'Bi-Screen', place: 'Second', src: biScreen },
+      { name: 'Dot Matrix', src: dotMatrix },
+      { name: 'Time Dice', src: dice },
+      { name: 'Encourage', src: encourage },
+      { name: 'Time Wheel', src: wheel },
+    ]}
+  />
+</Decision>
+
+<Decision title="Menus before, buttons during" wide>
+  Anything that takes thought is set on a menu before the talk. Once it starts there are only things you can use without looking: buttons to play, pause, and add or take away time, and one dial that sets how fast the last minute blinks.
+</Decision>
+
+<TryIt id="timer" name="Run a talk" line="The timer’s screen, remade for this page." />
+
+<Decision title="Light first, sound last" wide>
+  Sound gets the fastest reaction and the most stress, and the hum of the AC and projector hides anything quiet. Students asked for a cue that was “present but not pressuring”. So light does the work. The screen beats white every second, amber every two, then red for the last minute, as fast as the dial says. A light strip keeps the panel aware of the time. There is one sound, at the very end.
+</Decision>
+
+<Decision title="Making a still screen blink" wide>
+  The screen I could get only shows fixed pages. It can’t animate. So the Arduino swaps pages at exact moments, and turning the dial changes how fast. The same screen is why the prototype is so thick: it caused 40 to 50% of the extra bulk.
+</Decision>

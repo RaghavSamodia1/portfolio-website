@@ -1,0 +1,140 @@
+---
+// The first screen: four projects you can play with, and whose they are.
+import { getCollection } from 'astro:content';
+import { person } from '../config';
+import { url } from '../lib/url';
+import Field from './Field.astro';
+import Toy from './Toy.astro';
+
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const toys = work.flatMap(({ id, data }) => (data.toy ? [{ id, toy: data.toy, ...data }] : []));
+---
+
+<div class="stage">
+  <div class="board">
+    <header class="band">
+      <h1>{person.name}</h1>
+      <div>
+        <p>{person.role}. {person.school}</p>
+        <nav aria-label="Main">
+          <a href="#work">Work</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+          <a href={url(person.resume)}>Résumé</a>
+        </nav>
+      </div>
+    </header>
+    {
+      toys.map(({ id, toy, name, line }) => (
+        <Field id={toy} name={name} line={line} href={url(`work/${id}/`)}>
+          <Toy id={toy} />
+        </Field>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .stage {
+    container: stage / inline-size;
+  }
+  .board {
+    display: grid;
+  }
+
+  .band {
+    padding: clamp(18px, 5cqi, 30px) var(--pad) clamp(16px, 4.4cqi, 28px);
+  }
+  h1 {
+    /* the name is 5.26 times as wide as its letters are tall */
+    font-size: min(calc((100cqi - 2 * var(--pad)) / 5.3), 150px);
+    line-height: 0.8;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+  .band p {
+    margin-top: 0.8em;
+    max-width: 22em;
+    line-height: 1.35;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.4em;
+    margin-top: 0.35em;
+  }
+  nav a {
+    padding: 0.55em 0;
+    font-weight: 600;
+  }
+
+  .board :global(.field) {
+    aspect-ratio: 390 / 490;
+  }
+  .board :global(.field.giro) {
+    aspect-ratio: 390 / 548;
+  }
+  .board :global(.field.timer) {
+    aspect-ratio: 390 / 520;
+  }
+
+  /* A wide phone or a small tablet: one across */
+  @container stage (min-width: 561px) {
+    .board :global(.field) {
+      aspect-ratio: 720 / 350 !important;
+    }
+  }
+
+  /* A tablet: two by two under the name */
+  @container stage (min-width: 780px) {
+    .board {
+      grid-template-columns: 1fr 1fr;
+    }
+    .band {
+      grid-column: 1 / -1;
+    }
+    .board :global(.field) {
+      aspect-ratio: 390 / 524 !important;
+    }
+  }
+
+  /* A desktop: the name runs through the middle and the board fills the window */
+  @container stage (min-width: 1122px) {
+    .board {
+      grid-template-rows: minmax(330px, 1fr) auto minmax(330px, 1fr);
+      min-height: 100svh;
+    }
+    .board :global(.field) {
+      aspect-ratio: auto !important;
+    }
+    /* the name and the links line up with the text in the fields above and below */
+    .band {
+      grid-row: 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 28px 0 26px;
+    }
+    .band > * {
+      margin-left: clamp(22px, 1.95cqi, 40px);
+    }
+    h1 {
+      font-size: 8.9cqi;
+    }
+    .band p {
+      margin: 0;
+      font-size: 21px;
+      max-width: 24em;
+    }
+    nav {
+      margin-top: 0.15em;
+      font-size: 21px;
+    }
+  }
+  @container stage (min-width: 1700px) {
+    .band p,
+    nav {
+      font-size: 25px;
+    }
+  }
+</style>

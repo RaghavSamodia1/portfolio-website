@@ -1,0 +1,119 @@
+---
+order: 1
+name: GIRO
+line: Coding blocks for six-year-olds.
+summary: Coding blocks for six-year-olds. The child sets them by hand and lays them in a row, and a small car draws what they say.
+year: 2026, 16 weeks
+role: Solo. Research, design, engineering, testing
+now: Printed kit, tested once with two children
+facts:
+  - label: School
+    value: Graduation project, IDC School of Design, IIT Bombay. Guide, Prof. Avinash Shende
+ground: var(--giro)
+toy: giro
+cover:
+  kind: photo
+  images:
+    - ../../assets/giro/program.jpg
+  alt: Four blocks in a row on a base with a start button. A wire runs from the repeat block to the last one.
+---
+
+import Decision from '../../components/Decision.astro';
+import Pic from '../../components/Pic.astro';
+import Pics from '../../components/Pics.astro';
+import PenSection from '../../components/PenSection.astro';
+import Three from '../../components/Three.astro';
+import TryIt from '../../components/TryIt.astro';
+import car from '../../assets/giro/car.jpg';
+import dial from '../../assets/giro/dial.jpg';
+import drawings1 from '../../assets/giro/drawings-1.png';
+import drawings2 from '../../assets/giro/drawings-2.png';
+import faces from '../../assets/giro/faces.jpg';
+import hands from '../../assets/giro/hands.jpg';
+import hinge from '../../assets/giro/hinge.jpg';
+import loop from '../../assets/giro/loop.jpg';
+import rolled from '../../assets/giro/rolled.jpg';
+import slabs from '../../assets/giro/slabs.jpg';
+import tray from '../../assets/giro/tray.jpg';
+
+<Three
+  problem="Coding toys for this age teach a child to follow a list of steps. None that I found lets a child build a condition and set an angle by hand, so there is nothing to decide and no geometry to discover."
+  did="Seven kinds of block with no words or numbers on them, and a car with a pen on its axle. Distance is a slider, angle is a dial, and the drawing is the result."
+  result="A printed kit, a drawing car and 39 programs that run. Two children tried to read the blocks with no help, and what they did changed the plan."
+/>
+
+<Decision title="Same four blocks, one click apart" wide>
+  Pen down, repeat until home, forward, turn. With the dial at 90 the car draws a square. One click to 72 and the same four blocks draw a pentagon. Nobody told it how many sides. The child only chose the angle.
+
+  <Pics slot="media" caption="Twelve of the 39 programs. Each drawing is what the program produced when it ran.">
+    <Pic src={drawings1} alt="Six line drawings. A triangle, a square, a pentagon, a flower of squares, a denser one and a staircase." />
+    <Pic src={drawings2} alt="Six more. A hexagon, a star, a circle, the letters A and E, and a figure of eight." />
+  </Pics>
+</Decision>
+
+<TryIt id="giro" name="Try it" line="Turn the dial. The car draws what you set." />
+
+<Decision title="One control for numbers, one for angles">
+  Every number is the same slider. Every angle is the same dial, with sixteen clicks. A child learns each one once.
+
+  The first dial sat flush with the block and didn’t click, which made it the hardest thing in the kit to use. Now the whole top is the knob.
+
+  <Pic slot="media" src={dial} alt="The turn block from above, its whole top a coral knob with one groove" />
+</Decision>
+
+<Decision title="The loop took three tries">
+  First came a frame that stretched around its contents, but its spine couldn’t carry the circuit. Then a pair of brackets, until closing brackets were one piece in every seven.
+
+  Now it is one block with a wire. The loop ends wherever you plug the wire in. There are two sockets, so a loop can hold one more loop and never a third. Nobody is told the limit. They run out of holes.
+
+  <Pic slot="media" src={loop} alt="A coral repeat block in a row of four, with its grey wire plugged into the last block" />
+</Decision>
+
+<Decision title="Six redesigns that were all the same block" wide>
+  All six were a flat square with a picture on top. So I dropped the block and tried bars and hinges, where the program is the shape it makes. That was one step from laying out a route for the car to follow, which other toys already do. I went back and took away the flat top instead. Now the block rolls, and two of them meet in a soft dip where a fingertip goes.
+
+  <Pic slot="media" wide src={slabs} alt="Four square blocks, each with a flat top and a different arrow" caption="Four of the six" />
+  <Pics slot="media">
+    <Pic src={hinge} alt="Thin bars joined by hinges, with a dial at one joint" caption="Bars and hinges" />
+    <Pic src={rolled} alt="A row of four white blocks with rounded tops and coral controls" caption="The block now" />
+  </Pics>
+</Decision>
+
+<Decision title="The line shows where it went wrong">
+  The car is built around its pen. The pen stands on the axle line, so a spin on the spot leaves a dot and not a circle. It floats on a spring, so it stays on the paper when the floor isn’t flat.
+
+  When a program goes wrong, the drawing shows where.
+
+  <Pic slot="media" src={car} alt="A blue car with two big wheels, a yellow bumper and coral eyelids" />
+  <PenSection slot="media" />
+</Decision>
+
+<Decision title="One body, five faces" wide>
+  Blink sleeps until you drop the pen in. Then its eyelids lift. All five faces hang off the same two eye holes and four peg holes, so a new character is a new face and the car stays the same.
+
+  <Pic slot="media" wide src={faces} alt="Five identical blue cars in a row, each with a different face" />
+</Decision>
+
+<Decision title="A missing piece leaves a dark pocket">
+  If one turn block is under the sofa the program won’t run, and to a six-year-old that is a broken toy.
+
+  So every block has its own pocket with its symbol in the floor. A full tray shows no black. A dark pocket is a missing piece, and the symbol says which.
+
+  <Pic slot="media" src={tray} alt="A coral box with twelve pockets, three of them empty" />
+</Decision>
+
+<Decision title="What two children showed me">
+  Two siblings, seven and twelve, got the blocks and the car and no instructions. Neither is the age it is for, and the blocks weren’t wired up yet, so this tested one thing: can the language be read?
+
+  - They couldn’t start without help.
+  - The condition ring was hard to understand.
+  - Loop blocks looked like move blocks.
+  - The fork means one of two. They read it as both.
+  - They repeated a block instead of building a loop. They weren’t confused. Four forwards draw a square perfectly well.
+
+  <Pic slot="media" src={hands} alt="A child’s hands lining up green and white printed blocks on a table, with the car beside them" caption="19 November 2026, at home. The green blocks are an earlier print." />
+</Decision>
+
+<Decision title="What I’d try next" wide>
+  Repeating has to cost something. With only six forward blocks in the box you can build a square the long way, but not a hexagon. And the loop has to get cheaper: a block, a wire and a plug is three moves against one. Neither idea has been tested, and the fork still needs a better shape.
+</Decision>

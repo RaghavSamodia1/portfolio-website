@@ -1,0 +1,55 @@
+---
+// Phone screens side by side on a flat panel.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  images: { src: ImageMetadata; alt: string }[];
+  ground: string;
+  caption?: string;
+}
+const { images, ground, caption } = Astro.props;
+---
+
+<figure>
+  <div class="screens" style={{ '--ground': ground, '--n': images.length }}>
+    {
+      images.map(({ src, alt }) => (
+        <Image
+          src={src}
+          alt={alt}
+          widths={[...[340, 600].filter((w) => w < src.width), src.width]}
+          sizes="(max-width: 899px) 44vw, 300px"
+          loading="lazy"
+        />
+      ))
+    }
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .screens {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 300px));
+    justify-content: center;
+    gap: clamp(14px, 3vw, 44px);
+    padding: clamp(24px, 4vw, 64px) clamp(20px, 4vw, 64px);
+    background: var(--ground);
+  }
+  img {
+    width: 100%;
+    border-radius: 5% / 2.4%;
+  }
+  figcaption {
+    margin-top: 10px;
+    color: var(--soft);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  @media (max-width: 899px) {
+    figcaption {
+      padding-inline: var(--pad);
+    }
+  }
+</style>

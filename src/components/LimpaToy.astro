@@ -1,0 +1,365 @@
+---
+// Limpa's Breakfast in one hand: find the two melds, then throw the last card to go out.
+import { cardHTML } from '../lib/limpa-card.ts';
+import { FIRST_HAND } from '../lib/limpa.ts';
+---
+
+<limpa-toy>
+  <p class="tell" role="status">Tap three cards that go together.</p>
+  <button type="button" class="again" hidden>Deal again</button>
+  <div class="table" set:html={FIRST_HAND.map(cardHTML).join('')} />
+</limpa-toy>
+
+<style is:global>
+  limpa-toy {
+    display: contents;
+  }
+  limpa-toy .table {
+    --step: 52;
+    --cx: 160;
+    --hy: 194;
+    --mx: 28;
+    --my: 28;
+    --mgap: 138;
+    --tx: 326;
+    --small: 0.62;
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: calc(440 * var(--u));
+    pointer-events: none; /* only the cards take taps, not the space around them */
+  }
+  limpa-toy .card {
+    pointer-events: auto;
+  }
+
+  limpa-toy .card {
+    --w: calc(106 * var(--u));
+    --x: calc(var(--k, 0) * var(--step) + var(--cx));
+    --y: calc(var(--k, 0) * var(--k, 0) * 2.5 + var(--hy) - var(--lift, 0));
+    --r: calc(var(--k, 0) * 4.2deg);
+    --s: 1;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--w);
+    height: calc(var(--w) * 1.42);
+    padding: 0;
+    font-family: 'Limpa Ranks', system-ui, sans-serif;
+    font-size: calc(var(--w) * 0.36);
+    font-weight: 800;
+    line-height: 1.5;
+    text-align: center;
+    color: #211a15;
+    background: linear-gradient(180deg, #fff, #fffbf6);
+    border: 1px solid rgb(42 22 12 / 0.14);
+    border-radius: 0.36em;
+    box-shadow: 0 1px 2px rgb(60 10 25 / 0.22), 0 5px 12px rgb(60 10 25 / 0.22);
+    transform: translate(calc(var(--x) * var(--u)), calc(var(--y) * var(--u))) rotate(var(--r)) scale(var(--s));
+    transform-origin: 50% 60%;
+    transition: transform 0.42s cubic-bezier(0.3, 0.2, 0.2, 1);
+    transition-delay: calc(var(--late, 0) * 45ms);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  limpa-toy .card.red {
+    color: #c8243c;
+  }
+  limpa-toy .card[aria-pressed='true'] {
+    --lift: 38;
+    transition-duration: 0.16s;
+  }
+  limpa-toy .card:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 9px #16181d;
+  }
+  @media (hover: hover) {
+    limpa-toy .card.hand:hover:not([aria-pressed='true']) {
+      --lift: 8;
+      transition-duration: 0.16s;
+    }
+  }
+  limpa-toy .card.down {
+    --x: calc(var(--mx) + var(--m) * var(--mgap) + var(--j) * 32 - 20);
+    --y: calc(var(--my) - 34);
+    --r: 0deg;
+    --s: var(--small);
+    cursor: default;
+  }
+  limpa-toy .card.thrown {
+    --x: var(--tx);
+    --y: calc(var(--my) - 34);
+    --r: 7deg;
+    --s: var(--small);
+    cursor: default;
+  }
+  /* waiting to be dealt, off the edge of the table */
+  limpa-toy .card.away {
+    --x: 520;
+    --y: 330;
+    --r: 40deg;
+    transition: none;
+  }
+  limpa-toy .card.no {
+    animation: limpa-no 0.34s;
+  }
+  @keyframes limpa-no {
+    20%,
+    60% {
+      translate: calc(-5 * var(--u)) 0;
+    }
+    40%,
+    80% {
+      translate: calc(5 * var(--u)) 0;
+    }
+  }
+
+  limpa-toy .card svg {
+    fill: currentColor;
+    aspect-ratio: 1;
+  }
+  limpa-toy .rank,
+  limpa-toy .pip {
+    position: absolute;
+    left: 0;
+    width: calc(var(--w) * 0.42);
+  }
+  limpa-toy .rank {
+    top: 0.02em;
+    font-size: 1.16em;
+    letter-spacing: -0.03em;
+  }
+  limpa-toy .ten .rank {
+    margin-left: -0.04em;
+    letter-spacing: -0.1em;
+  }
+  limpa-toy .pip {
+    top: 1.55em;
+  }
+  limpa-toy .pip svg {
+    width: 0.76em;
+    margin-inline: auto;
+  }
+  limpa-toy .big,
+  limpa-toy .ace {
+    position: absolute;
+    left: calc(var(--w) * 0.4);
+    right: 0.1em;
+    top: 0.9em;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+  }
+  limpa-toy .big svg {
+    width: 1.34em;
+  }
+  limpa-toy .ace svg {
+    width: 1.5em;
+  }
+  limpa-toy .face {
+    position: absolute;
+    left: calc(var(--w) * 0.44);
+    right: 0.2em;
+    top: 0.22em;
+    bottom: 0.22em;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    border-radius: 0.2em;
+    background: rgb(42 22 12 / 0.08);
+    box-shadow: inset 0 0 0 1px rgb(42 22 12 / 0.16);
+  }
+  limpa-toy .red .face {
+    background: rgb(214 40 58 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(200 36 60 / 0.25);
+  }
+  limpa-toy .face b {
+    font: 600 1.95em/0.95 'Limpa Courts', serif;
+  }
+  limpa-toy .face i svg {
+    width: 0.72em;
+  }
+
+  limpa-toy .tell {
+    position: absolute;
+    left: calc(28 * var(--u));
+    bottom: calc(28 * var(--u));
+    width: calc(236 * var(--u));
+    font-size: max(17px, calc(21 * var(--u)));
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  limpa-toy:has(.again:not([hidden])) .tell {
+    bottom: calc(28 * var(--u) + 60px);
+  }
+  limpa-toy .again {
+    position: absolute;
+    left: calc(28 * var(--u));
+    bottom: calc(28 * var(--u));
+    min-height: 48px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--limpa);
+    font-weight: 700;
+  }
+  limpa-toy .again:active {
+    transform: scale(0.96);
+  }
+
+  @container field (max-width: 560px) {
+    limpa-toy .table {
+      --step: 45;
+      --cx: 147;
+      --hy: 122;
+      --mx: 20;
+      --my: 14;
+      --mgap: 134;
+      --tx: 292;
+      --small: 0.62;
+      left: 0;
+      right: 0;
+      top: auto;
+      height: calc(256 * var(--u));
+      width: auto;
+    }
+    limpa-toy .card {
+      --w: calc(96 * var(--u));
+    }
+    limpa-toy .tell,
+    limpa-toy:has(.again:not([hidden])) .tell {
+      left: calc(20 * var(--u));
+      right: calc(20 * var(--u));
+      top: calc(154 * var(--u));
+      bottom: auto;
+      width: auto;
+    }
+    limpa-toy .again {
+      left: calc(20 * var(--u));
+      bottom: calc(26 * var(--u));
+    }
+  }
+</style>
+
+<script>
+  import { calm } from '../lib/dial.ts';
+  import { cardHTML } from '../lib/limpa-card.ts';
+  import { type Card, FIRST_HAND, deal, meldOf, meldWords } from '../lib/limpa.ts';
+
+  class LimpaToy extends HTMLElement {
+    hand: Card[] = FIRST_HAND;
+    picked: string[] = [];
+    melds = 0;
+    ready = false;
+
+    connectedCallback() {
+      if (this.ready) return;
+      this.ready = true;
+      this.fan();
+      this.table.addEventListener('click', (e) => {
+        const el = (e.target as Element).closest<HTMLElement>('.card.hand');
+        if (el) this.tap(el.dataset.id!);
+      });
+      this.again.addEventListener('click', () => this.redeal());
+    }
+
+    get table() {
+      return this.querySelector<HTMLElement>('.table')!;
+    }
+    get again() {
+      return this.querySelector<HTMLButtonElement>('.again')!;
+    }
+    el(id: string) {
+      return this.table.querySelector<HTMLElement>(`[data-id="${id}"]`)!;
+    }
+    say(text: string) {
+      this.querySelector('.tell')!.textContent = text;
+    }
+
+    /** Spread the cards still in the hand. */
+    fan() {
+      this.hand.forEach((c, i) => {
+        const el = this.el(c.id);
+        el.classList.add('hand');
+        el.style.setProperty('--k', String(i - (this.hand.length - 1) / 2));
+        el.style.zIndex = String(10 + i);
+      });
+    }
+
+    tap(id: string) {
+      if (this.melds === 2) return this.throwLast(id);
+      const el = this.el(id);
+      const on = !this.picked.includes(id);
+      this.picked = on ? [...this.picked, id] : this.picked.filter((x) => x !== id);
+      el.setAttribute('aria-pressed', String(on));
+      if (this.picked.length < 3) return;
+
+      const cards = this.picked.map((x) => this.hand.find((c) => c.id === x)!);
+      const meld = meldOf(cards);
+      const ids = this.picked;
+      this.picked = [];
+      if (!meld) {
+        this.say('Not a meld. It takes three of a rank, or a run in one suit.');
+        for (const x of ids) {
+          const c = this.el(x);
+          c.classList.add('no');
+          setTimeout(() => {
+            c.classList.remove('no');
+            c.setAttribute('aria-pressed', 'false');
+          }, 420);
+        }
+        return;
+      }
+
+      meld.cards.forEach((c, j) => this.lay(this.el(c.id), 'down', { '--m': this.melds, '--j': j, '--late': j }));
+      this.hand = this.hand.filter((c) => !ids.includes(c.id));
+      this.melds++;
+      this.fan();
+      this.say(this.melds === 1 ? `${meldWords(meld)}. One more.` : `${meldWords(meld)}. Now throw your last card.`);
+      this.el(this.hand[0].id).focus({ preventScroll: true });
+    }
+
+    throwLast(id: string) {
+      this.lay(this.el(id), 'thrown', {});
+      this.hand = [];
+      this.say('You’re out.');
+      this.again.hidden = false;
+      this.again.focus({ preventScroll: true });
+    }
+
+    lay(el: HTMLElement, where: string, vars: Record<string, number>) {
+      el.classList.remove('hand');
+      el.classList.add(where);
+      el.setAttribute('aria-pressed', 'false');
+      el.setAttribute('tabindex', '-1');
+      el.setAttribute('aria-disabled', 'true');
+      for (const [k, v] of Object.entries(vars)) el.style.setProperty(k, String(v));
+      el.style.zIndex = String(40 + (vars['--j'] ?? 0));
+    }
+
+    redeal() {
+      this.hand = deal();
+      this.picked = [];
+      this.melds = 0;
+      this.again.hidden = true;
+      this.table.innerHTML = this.hand.map(cardHTML).join('');
+      this.fan();
+      this.say('Tap three cards that go together.');
+      const cards = [...this.table.children] as HTMLElement[];
+      if (!calm()) {
+        cards.forEach((c, i) => {
+          c.classList.add('away');
+          c.style.setProperty('--late', String(i));
+        });
+        void this.table.offsetWidth;
+        cards.forEach((c) => c.classList.remove('away'));
+        setTimeout(() => cards.forEach((c) => c.style.removeProperty('--late')), 800);
+      }
+      cards[0].focus({ preventScroll: true });
+    }
+  }
+  if (!customElements.get('limpa-toy')) customElements.define('limpa-toy', LimpaToy);
+</script>

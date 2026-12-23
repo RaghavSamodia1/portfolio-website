@@ -1,0 +1,37 @@
+---
+// The project's toy, across the whole page.
+import Field from './Field.astro';
+import Toy from './Toy.astro';
+
+interface Props {
+  id: 'giro' | 'limpa' | 'deadright' | 'timer';
+  name: string;
+  line: string;
+}
+const { id, name, line } = Astro.props;
+---
+
+<div class="try">
+  <Field id={id} name={name} line={line}><Toy id={id} /></Field>
+</div>
+
+<style>
+  .try {
+    margin: clamp(64px, 8vw, 136px) calc(50% - 50cqw) 0;
+  }
+  .try :global(.field) {
+    height: clamp(380px, 42cqw, 560px);
+  }
+  @container page (max-width: 560px) {
+    .try :global(.field) {
+      height: auto;
+      aspect-ratio: 390 / 500;
+    }
+    .try :global(.field.giro) {
+      aspect-ratio: 390 / 548;
+    }
+    .try :global(.field.timer) {
+      aspect-ratio: 390 / 520;
+    }
+  }
+</style>

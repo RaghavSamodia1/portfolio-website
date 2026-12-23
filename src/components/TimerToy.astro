@@ -1,0 +1,326 @@
+---
+// The timer's screen, and only the screen. The body around it is left out until there are photos of the real one.
+import { PACE, PACE_WORD, clock } from '../lib/timer.ts';
+const minutes = 5;
+const pace = 2;
+---
+
+<timer-toy data-phase="white">
+  <p class="tell" role="status">Press play. Five minutes pass in fifteen seconds.</p>
+  <div class="screen"><span class="clock">{clock(minutes * 60)}</span></div>
+  <div class="keys">
+    <button type="button" class="less" aria-label="One minute less">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10.500h14v3H5z"></path></svg>
+    </button>
+    <button type="button" class="play" aria-label="Start">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="go" d="M7 4.500 20 12 7 19.500z"></path>
+        <path class="hold" d="M6 5h4.500v14H6zM13.500 5H18v14h-4.500z"></path>
+      </svg>
+    </button>
+    <button type="button" class="more" aria-label="One minute more">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 5h3v5.500H19v3h-5.500V19h-3v-5.500H5v-3h5.500z"></path></svg>
+    </button>
+    <span class="word" aria-hidden="true">Pace</span>
+    <div
+      class="pace"
+      role="slider"
+      tabindex="0"
+      aria-label="Pace of the last minute"
+      aria-valuemin="0"
+      aria-valuemax={PACE.length - 1}
+      aria-valuenow={pace}
+      aria-valuetext={PACE_WORD[pace]}
+    >
+      <svg viewBox="0 0 80 80" aria-hidden="true">
+        {
+          PACE.map((_, i) => (
+            <circle class="stop" cx="40" cy="4" r={2 + i * 0.35} transform={`rotate(${-100 + i * 50} 40 40)`} />
+          ))
+        }
+        <circle cx="40" cy="40" r="29" fill="#eceef1"></circle>
+        <g class="hand" style={`transform:rotate(${-100 + pace * 50}deg)`}><rect x="37.500" y="15" width="5" height="15" rx="2.500" fill="#16181d"></rect></g>
+      </svg>
+    </div>
+  </div>
+</timer-toy>
+
+<style is:global>
+  timer-toy {
+    display: contents;
+    --light: #fff;
+    --deep: 34%;
+  }
+  timer-toy[data-light='amber'] {
+    --light: #ffb020;
+    --deep: 46%;
+  }
+  timer-toy[data-light='red'] {
+    --light: #dc2a20;
+    --deep: 100%;
+  }
+
+  timer-toy .tell {
+    position: absolute;
+    left: calc(28 * var(--u));
+    bottom: calc(28 * var(--u));
+    width: calc(230 * var(--u));
+    font-size: max(17px, calc(19 * var(--u)));
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  timer-toy .screen {
+    position: absolute;
+    right: calc(28 * var(--u));
+    top: calc(26 * var(--u));
+    bottom: calc(102 * var(--u));
+    width: calc(404 * var(--u));
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--light) calc(var(--lit, 0) * var(--deep)), #0b0c0e);
+    box-shadow: inset 0 0 0 calc(9 * var(--u)) color-mix(in srgb, var(--light) calc(var(--lit, 0) * 100%), #0b0c0e);
+  }
+  timer-toy .clock {
+    font-size: calc(204 * var(--u));
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 0.72;
+    letter-spacing: -0.01em;
+    font-feature-settings: 'tnum';
+    translate: 0 -0.02em;
+  }
+  timer-toy[data-long] .clock {
+    font-size: calc(180 * var(--u)); /* ten minutes and up */
+  }
+
+  timer-toy .keys {
+    position: absolute;
+    right: calc(28 * var(--u));
+    bottom: calc(24 * var(--u));
+    width: calc(404 * var(--u));
+    height: calc(62 * var(--u));
+    display: flex;
+    align-items: center;
+    gap: calc(10 * var(--u));
+  }
+  timer-toy button {
+    display: grid;
+    place-items: center;
+    width: calc(62 * var(--u));
+    height: calc(54 * var(--u));
+    padding: 0;
+    border: 0;
+    border-radius: calc(10 * var(--u));
+    background: #eceef1;
+    color: #16181d;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  timer-toy button:active {
+    transform: scale(0.94);
+  }
+  timer-toy button:disabled {
+    background: #8d929b;
+    cursor: default;
+  }
+  timer-toy .play {
+    width: calc(92 * var(--u));
+  }
+  timer-toy button svg {
+    width: calc(27 * var(--u));
+    fill: currentColor;
+  }
+  timer-toy .hold,
+  timer-toy[data-running] .go {
+    display: none;
+  }
+  timer-toy[data-running] .hold {
+    display: inline;
+  }
+  timer-toy .word {
+    margin-left: auto;
+    font-size: max(16px, calc(18 * var(--u)));
+    font-weight: 600;
+  }
+  timer-toy .pace {
+    width: calc(74 * var(--u));
+    border-radius: 50%;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  timer-toy .pace:active {
+    cursor: grabbing;
+  }
+  timer-toy .stop {
+    fill: #d9dce1;
+  }
+  timer-toy .hand {
+    transform-origin: 40px 40px;
+    transition: transform 0.12s ease-out;
+  }
+
+  @container field (max-width: 560px) {
+    timer-toy .tell {
+      left: calc(20 * var(--u));
+      right: calc(20 * var(--u));
+      top: calc(154 * var(--u));
+      bottom: auto;
+      width: auto;
+    }
+    timer-toy .screen {
+      left: calc(20 * var(--u));
+      right: calc(20 * var(--u));
+      top: calc(214 * var(--u));
+      bottom: calc(100 * var(--u));
+      width: auto;
+    }
+    timer-toy .clock {
+      font-size: calc(188 * var(--u));
+    }
+    timer-toy[data-long] .clock {
+      font-size: calc(154 * var(--u));
+    }
+    timer-toy .keys {
+      left: calc(20 * var(--u));
+      right: calc(20 * var(--u));
+      bottom: calc(20 * var(--u));
+      width: auto;
+    }
+  }
+</style>
+
+<script>
+  import { calm, dial } from '../lib/dial.ts';
+  import { MAX_MINUTES, MIN_MINUTES, PACE, PACE_WORD, type Phase, SPEED, brightness, clock, phaseOf, rateOf } from '../lib/timer.ts';
+
+  const SAY = {
+    white: 'Plenty of time.',
+    amber: 'Start wrapping up.',
+    red: 'Last minute.',
+    over: 'Time’s up.',
+  };
+  /** Turning the dial shows the last minute's strobe for this long, so you can see what you set. */
+  const PREVIEW = 1700;
+
+  class TimerToy extends HTMLElement {
+    total = 300;
+    left = 300;
+    pace = 2;
+    running = false;
+    showing: Phase | 'idle' = 'idle';
+    beats = 0;
+    preview = 0;
+    last = 0;
+    frame = 0;
+    ready = false;
+
+    connectedCallback() {
+      if (this.ready) return;
+      this.ready = true;
+      this.button('less').addEventListener('click', () => this.add(-60));
+      this.button('more').addEventListener('click', () => this.add(60));
+      this.button('play').addEventListener('click', () => (this.running ? this.pause() : this.start()));
+      const knob = this.querySelector<HTMLElement>('.pace')!;
+      dial(knob, {
+        count: PACE.length,
+        at: (deg) => Math.min(PACE.length - 1, Math.max(0, Math.round((deg + 100) / 50))),
+        get: () => this.pace,
+        set: (i) => {
+          this.pace = i;
+          knob.setAttribute('aria-valuenow', String(i));
+          knob.setAttribute('aria-valuetext', PACE_WORD[i]);
+          this.querySelector<SVGGElement>('.hand')!.style.transform = `rotate(${-100 + i * 50}deg)`;
+          if (this.running && phaseOf(this.left, this.total) === 'red') return;
+          this.say(`The last minute beats this fast: ${PACE_WORD[i]}.`);
+          this.preview = PREVIEW;
+          this.play();
+        },
+      });
+    }
+
+    button(name: string) {
+      return this.querySelector<HTMLButtonElement>(`.${name}`)!;
+    }
+    say(text: string) {
+      this.querySelector('.tell')!.textContent = text;
+    }
+
+    add(seconds: number) {
+      const talk = this.left <= 0 ? this.total : this.left;
+      const fresh = this.left === this.total || this.left <= 0;
+      const next = Math.min(MAX_MINUTES * 60, Math.max(fresh ? MIN_MINUTES * 60 : 1, talk + seconds));
+      if (fresh) this.total = next;
+      else this.total = Math.max(this.total, next);
+      this.left = next;
+      if (!this.running) this.say(`${Math.round(next / 60)} minutes. Press play.`);
+      this.show();
+    }
+
+    start() {
+      if (this.left <= 0) this.left = this.total;
+      this.running = true;
+      this.preview = 0;
+      this.dataset.running = '';
+      this.button('play').setAttribute('aria-label', 'Pause');
+      this.say(SAY[phaseOf(this.left, this.total)]);
+      this.play();
+    }
+    pause() {
+      this.stop();
+      this.say(`Paused with ${clock(this.left)} left.`);
+    }
+    stop() {
+      this.running = false;
+      delete this.dataset.running;
+      this.button('play').setAttribute('aria-label', 'Start');
+      this.show();
+    }
+
+    /** Runs while the talk does, and for a moment after the dial is turned. */
+    play() {
+      if (this.frame) return;
+      this.last = performance.now();
+      const tick = (now: number) => {
+        const ms = Math.min(100, Math.max(0, now - this.last)); // a hidden tab does not use up the talk
+        this.last = now;
+        this.preview = Math.max(0, this.preview - ms);
+        if (this.running) {
+          const before = phaseOf(this.left, this.total);
+          this.left -= (ms / 1000) * SPEED;
+          const phase = phaseOf(this.left, this.total);
+          if (phase !== before) this.say(SAY[phase]);
+          if (phase === 'over') this.stop();
+        }
+        this.show(ms / 1000);
+        this.frame = this.running || this.preview ? requestAnimationFrame(tick) : 0;
+      };
+      this.frame = requestAnimationFrame(tick);
+      this.show();
+    }
+
+    show(passed = 0) {
+      const phase = phaseOf(this.left, this.total);
+      const seen: Phase | 'idle' = phase === 'over' ? 'over' : this.preview ? 'red' : this.running ? phase : 'idle';
+      if (seen !== this.showing) this.beats = 0;
+      else if (seen !== 'idle') this.beats += passed * rateOf(seen, this.pace);
+      this.showing = seen;
+
+      this.dataset.phase = phase;
+      this.dataset.light = seen === 'over' ? 'red' : seen === 'idle' ? 'white' : seen;
+      // with reduced motion the colour is held steady, and white is simply off
+      const lit = seen === 'idle' ? 0 : calm() ? Number(seen !== 'white') : brightness(seen, this.beats);
+      this.style.setProperty('--lit', lit.toFixed(3));
+
+      const time = clock(this.left);
+      this.querySelector('.clock')!.textContent = time;
+      this.toggleAttribute('data-long', time.length > 4);
+      this.button('less').disabled = !this.running && this.left <= MIN_MINUTES * 60 && this.left > 0;
+      this.button('more').disabled = this.left >= MAX_MINUTES * 60;
+    }
+  }
+  if (!customElements.get('timer-toy')) customElements.define('timer-toy', TimerToy);
+</script>

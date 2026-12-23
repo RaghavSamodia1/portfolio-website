@@ -1,0 +1,182 @@
+@font-face {
+  font-family: 'Anek Latin';
+  src: url('../fonts/anek-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
+
+/* Three small cuts that belong to the projects, only used inside their toys. */
+@font-face {
+  font-family: 'Limpa Ranks';
+  src: url('../fonts/figtree-ranks.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Limpa Courts';
+  src: url('../fonts/eczar-courts.woff2') format('woff2');
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: 'DeadRight Black';
+  src: url('../fonts/barlow-black.woff2') format('woff2');
+  font-weight: 900;
+  font-display: block;
+}
+
+:root {
+  --ink: #16181d;
+  --soft: #565b66;
+  --line: #d5d8de;
+  --paper: #ffffff;
+  --wash: #f0f1f4;
+
+  --giro: #3450c8;
+  --limpa: #b3214a;
+  --deadright: #f7c846;
+  --timer: #24272d;
+
+  --pad: clamp(20px, 4.2vw, 72px);
+  --page: 1520px;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 24px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 18px/1.5 'Anek Latin', system-ui, sans-serif;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 1000px) {
+  body {
+    font-size: 19px;
+  }
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-stretch: 75%;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+p,
+dl,
+dd,
+ul,
+ol,
+figure {
+  margin: 0;
+  padding: 0;
+}
+ul[class],
+ol[class] {
+  list-style: none;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+img,
+svg,
+picture {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  text-decoration-thickness: 0.16em;
+}
+a:active {
+  opacity: 0.55;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--deadright);
+  color: var(--ink);
+}
+
+.wrap {
+  max-width: calc(var(--page) + 2 * var(--pad));
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+
+/* Read out, not shown. */
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  z-index: 10;
+  left: 12px;
+  top: -80px;
+  padding: 12px 18px;
+  background: var(--ink);
+  color: #fff;
+}
+.skip:focus {
+  top: 12px;
+}

@@ -1,0 +1,96 @@
+---
+order: 2
+name: Limpa’s Breakfast
+line: A team card game, live on the App Store.
+summary: A card game for two teams, made for family and friends on their own phones, some of them older.
+year: '2026'
+role: Design and build
+now: On the App Store, version 1.1
+facts:
+  - label: Plays
+    value: Against the computer, on one shared phone, or online with a six-digit code
+links:
+  - text: App Store, as Limpa Canasta
+    href: https://apps.apple.com/in/app/limpa-canasta/id6848096141
+  - text: Play it in the browser
+    href: https://raghavsamodia1.github.io/limpa/
+ground: var(--limpa)
+toy: limpa
+cover:
+  kind: screens
+  images:
+    - ../../assets/limpa/menu.webp
+    - ../../assets/limpa/play.webp
+    - ../../assets/limpa/lobby.webp
+  alt: Screens of the game. The menu, a table with melds and a hand of cards, and the four seats of a new game.
+---
+
+import Decision from '../../components/Decision.astro';
+import Pic from '../../components/Pic.astro';
+import Screens from '../../components/Screens.astro';
+import Three from '../../components/Three.astro';
+import TryIt from '../../components/TryIt.astro';
+import all from '../../assets/limpa/all.webp';
+import mine from '../../assets/limpa/mine.webp';
+import rules from '../../assets/limpa/rules.webp';
+import table from '../../assets/limpa/table.webp';
+import turn from '../../assets/limpa/turn.webp';
+import wild from '../../assets/limpa/wild.webp';
+
+<Three
+  problem="Two teams, 13 to 15 cards in every hand and a table that fills up with melds, all on a phone. Some of the players are older, so everything has to be big and there is little room for text."
+  did="The whole game: the table, the turn, the computer players, online rooms and the App Store release. Online, each phone only ever receives its own player’s cards."
+  result="Released on 19 December 2026. It is free and has no ads."
+/>
+
+<Decision title="One step to play a turn">
+  A turn used to walk you through three steps. Testers said that was too many, and throwing a card took two taps. Now you draw, and then both moves are on screen until you’re done: lift cards to place them, or lift one to throw it.
+
+  <Pic slot="media" src={turn} alt="Three hearts lifted out of a hand of nine cards. Above the hand are two buttons, Place, now green, and Throw." />
+</Decision>
+
+<TryIt id="limpa" name="Play a hand" line="Put down two melds, then throw your last card." />
+
+<Decision title="Show one part of the table, big">
+  My first table showed everything at once, so everything was small. Now the view follows the turn: the pile when you draw, your melds when you play. A switch under the table shows the other team’s side, or all of it.
+
+  <Screens
+    slot="media"
+    ground="var(--limpa)"
+    images={[
+      { src: all, alt: 'Both teams’ melds and the pile on screen together, with small cards' },
+      { src: mine, alt: 'Only your own team’s melds, with much bigger cards' },
+    ]}
+    caption="The same moment in the game. All, and Your melds."
+  />
+</Decision>
+
+<Decision title="The new game screen is the table">
+  It used to be a list of rows. Now it is four seats around a table with partners facing each other, so you can see who is on your side before the first card. Each seat is a button that changes who sits there.
+
+  <Pic slot="media" src={table} alt="An oval table with four seats. You and Munnu play for Bhujia, Chunnu and Tunnu for Kachori." />
+</Decision>
+
+<Decision title="Wild cards place themselves">
+  The game used to ask where each joker should go, and it refused a card dropped slightly off its spot. Now jokers and twos find their own place in the meld, wherever you let go, and a tag says which card they stand for.
+
+  <Pic slot="media" src={wild} alt="Four melds. A joker is tagged as a two, a two of spades as a five and another joker as an eight." />
+</Decision>
+
+<Decision title="House rules on one sheet">
+  How many cards finish a meld, what a team needs before it can go out, how the extra decks work. The rules a table can change sit on one sheet, with the cards drawn next to them.
+
+  <Pic slot="media" src={rules} alt="The Table rules sheet, with a choice of four or six players and a stepper for how many cards complete a meld" />
+</Decision>
+
+<Decision title="Computer players that get harder" wide>
+  Over 2,000 games Smart beat Easy 64.8% of the time and lost 28.1%. Over 400 games Expert won 60.7% of the ones that had a winner against Smart. I also trained a player on 450,000 positions. It played worse than the rules I wrote by hand, so I dropped it.
+</Decision>
+
+<Decision title="Every screen, five phones" wide>
+  A script opens each screen at five phone sizes, from 320 to 430 points wide. It reports text that doesn’t fit, parts that overlap, small targets and faint type.
+</Decision>
+
+<Decision title="Still to come" wide>
+  Google Play, and a version for three players, which testers asked for.
+</Decision>

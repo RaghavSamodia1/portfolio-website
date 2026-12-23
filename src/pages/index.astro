@@ -1,0 +1,255 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Board from '../components/Board.astro';
+import Contact from '../components/Contact.astro';
+import Cover from '../components/Cover.astro';
+import { history } from '../config';
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const more = (await getCollection('more')).sort((a, b) => a.data.order - b.data.order);
+const tiles = more.filter((m) => m.data.picture);
+const lines = more.filter((m) => !m.data.picture);
+---
+
+<Base>
+  <main id="main">
+    <Board />
+
+    <section id="work" class="wrap work">
+      <h2>Case studies</h2>
+      {
+        work.map(({ id, data }) => (
+          <article>
+            <div class="picture">
+              <Cover cover={data.cover} ground={data.ground} sizes="(min-width: 900px) 58vw, 100vw" />
+            </div>
+            <div class="words">
+              <h3>
+                <a href={url(`work/${id}/`)}>{data.name}</a>
+              </h3>
+              <p class="summary">{data.summary}</p>
+              <dl>
+                <div>
+                  <dt>Role</dt>
+                  <dd>{data.role}</dd>
+                </div>
+                <div>
+                  <dt>Year</dt>
+                  <dd>{data.year}</dd>
+                </div>
+                <div>
+                  <dt>Now</dt>
+                  <dd>{data.now}</dd>
+                </div>
+              </dl>
+            </div>
+          </article>
+        ))
+      }
+    </section>
+
+    <section class="wrap more">
+      <h2>More work</h2>
+      <ul class="tiles">
+        {
+          tiles.map(({ data }) => (
+            <li>
+              <Image src={data.picture!} alt={data.alt} widths={[400, 800, 1200]} sizes="(min-width: 700px) 46vw, 100vw" loading="lazy" />
+              <h3>{data.link ? <a href={data.link}>{data.name}</a> : data.name}</h3>
+              <p>{data.line}</p>
+              <p class="small">{[data.year, data.credit].filter(Boolean).join('. ')}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="lines">
+        {
+          lines.map(({ data }) => (
+            <li>
+              <h3>{data.link ? <a href={data.link}>{data.name}</a> : data.name}</h3>
+              <p>{data.line}</p>
+              <p class="small">{data.year}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="about" class="about">
+      <div class="wrap">
+        <h2>About</h2>
+        <p class="lead">
+          I design objects and apps, and I build them far enough that someone can pick them up and use them: a printed kit of blocks, a game in
+          the App Store, a timer with a working dial.
+        </p>
+        <ul class="history">
+          {
+            history.map((h) => (
+              <li>
+                <strong>{h.place}</strong>
+                <span>{h.what}</span>
+                <span class="when">{h.when}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+  </main>
+  <Contact />
+</Base>
+
+<style>
+  section {
+    scroll-margin-top: 0;
+  }
+  h2 {
+    font-size: clamp(46px, 6vw, 92px);
+  }
+
+  .work,
+  .more {
+    padding-block: clamp(56px, 8vw, 128px) 0;
+  }
+  article {
+    position: relative;
+    display: grid;
+    gap: 22px;
+    margin-top: clamp(36px, 5vw, 80px);
+  }
+  .picture {
+    aspect-ratio: 16 / 10;
+    margin-inline: calc(-1 * var(--pad));
+  }
+  article h3 {
+    font-size: clamp(44px, 5vw, 78px);
+    line-height: 0.9;
+  }
+  article h3 a {
+    text-decoration-thickness: 0.05em;
+    text-underline-offset: 0.1em;
+  }
+  /* the whole row is the link */
+  article h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  article:active .picture {
+    opacity: 0.8;
+  }
+  .summary {
+    margin-top: 14px;
+    max-width: 27em;
+    font-size: clamp(19px, 1.6vw, 23px);
+    line-height: 1.4;
+  }
+  dl {
+    display: grid;
+    gap: 6px;
+    margin-top: 20px;
+    line-height: 1.35;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 3.6em 1fr;
+  }
+  dt {
+    color: var(--soft);
+  }
+
+  @media (min-width: 900px) {
+    article {
+      grid-template-columns: 58fr 42fr;
+      gap: clamp(28px, 3.6vw, 64px);
+      align-items: center;
+    }
+    .picture {
+      margin-inline: 0;
+    }
+  }
+
+  .tiles {
+    display: grid;
+    gap: clamp(32px, 4vw, 56px) clamp(20px, 2.6vw, 44px);
+    margin-top: clamp(28px, 3.6vw, 56px);
+  }
+  .tiles img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: var(--wash);
+  }
+  .tiles h3,
+  .lines h3 {
+    font-size: clamp(28px, 2.4vw, 36px);
+  }
+  .tiles h3 {
+    margin-top: 16px;
+  }
+  .tiles p {
+    margin-top: 6px;
+    max-width: 34em;
+    line-height: 1.4;
+  }
+  .small {
+    color: var(--soft);
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  .lines {
+    margin-top: clamp(40px, 5vw, 72px);
+    border-top: 1px solid var(--line);
+  }
+  .lines li {
+    display: grid;
+    gap: 4px 28px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  @media (min-width: 700px) {
+    .tiles {
+      grid-template-columns: 1fr 1fr;
+    }
+    .lines li {
+      grid-template-columns: minmax(200px, 30%) 1fr auto;
+      align-items: baseline;
+    }
+  }
+
+  .about {
+    margin-top: clamp(64px, 8vw, 128px);
+    background: var(--wash);
+  }
+  .about .wrap {
+    padding-block: clamp(52px, 7vw, 112px);
+  }
+  .lead {
+    margin-top: clamp(18px, 2vw, 30px);
+    max-width: 24em;
+    font-size: clamp(23px, 2.6vw, 38px);
+    line-height: 1.25;
+  }
+  .history {
+    margin-top: clamp(32px, 4vw, 64px);
+    border-top: 1px solid #c3c7cf;
+  }
+  .history li {
+    display: grid;
+    gap: 0 28px;
+    padding: 14px 0;
+    border-bottom: 1px solid #c3c7cf;
+    line-height: 1.4;
+  }
+  .when {
+    color: var(--soft);
+  }
+  @media (min-width: 700px) {
+    .history li {
+      grid-template-columns: minmax(240px, 34%) 1fr auto;
+    }
+  }
+</style>
