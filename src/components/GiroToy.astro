@@ -1,0 +1,312 @@
+---
+// Turn the TURN block's dial; the car runs REPEAT UNTIL HOME · FORWARD · TURN and draws the result.
+import { ANGLES, drawing, shapeName, toPath } from '../lib/giro.ts';
+
+const start = ANGLES.indexOf(72);
+const angle = ANGLES[start];
+const points = drawing(angle);
+const step = 360 / ANGLES.length;
+---
+
+<giro-toy>
+  <div class="paper">
+    <svg viewBox="0 0 100 100" role="img" aria-label="The car's drawing">
+      <path class="ghost" d={toPath(points)}></path>
+      <path class="trace" d={toPath(points)} pathLength="1000"></path>
+      <circle class="dot" cx={points[0].x} cy={points[0].y} r="1.5"></circle>
+      <g class="car" transform={`translate(${points[0].x} ${points[0].y})`}>
+        <rect class="tyre" x="-9.6" y="-4.6" width="3.6" height="9.2" rx="1.3"></rect>
+        <rect class="tyre" x="6" y="-4.6" width="3.6" height="9.2" rx="1.3"></rect>
+        <path class="bumper" d="M-5.9-8.4-4.9-11H4.9L5.9-8.4Z"></path>
+        <path class="body" d="M-5-9H5L6.7-5.4V9.4L5 12.4H-5L-6.7 9.4V-5.4Z"></path>
+        <path class="back" d="M-4.9-4.6H4.9V10.8H-4.9Z"></path>
+        <path class="weave" d="M-3.6 4.2h1.7M-.8 4.2H.9M2 4.2h1.7M-2.3 6.2h1.7M.6 6.2h1.7M-3.6 8.2h1.7M-.8 8.2H.9M2 8.2h1.7"></path>
+        <circle class="eye" cx="-3" cy="-8.2" r="2"></circle>
+        <circle class="eye" cx="3" cy="-8.2" r="2"></circle>
+        <circle class="pupil" cx="-2.8" cy="-9.2" r="0.95"></circle>
+        <circle class="pupil" cx="3.2" cy="-9.2" r="0.95"></circle>
+        <g class="lids">
+          <circle cx="-3" cy="-7.9" r="2.4"></circle>
+          <circle cx="3" cy="-7.9" r="2.4"></circle>
+        </g>
+        <circle class="pen" r="1.9"></circle>
+      </g>
+    </svg>
+  </div>
+
+  <div class="ctl">
+    <div
+      class="block"
+      role="slider"
+      tabindex="0"
+      aria-label="Angle of each turn"
+      aria-valuemin="0"
+      aria-valuemax={ANGLES.length - 1}
+      aria-valuenow={start}
+      aria-valuetext={`${angle} degrees, ${shapeName(angle)}`}
+    >
+      <svg viewBox="0 0 140 150" aria-hidden="true">
+        <rect y="10" width="140" height="140" rx="36" fill="#bfc0bb"></rect>
+        <rect width="140" height="140" rx="36" fill="#f4f3ee"></rect>
+        {
+          ANGLES.map((_, i) => (
+            <rect x="68.6" y="4.6" width="2.8" height="8.4" rx="1.2" fill="#a9aaa5" transform={`rotate(${i * step} 70 70)`} />
+          ))
+        }
+        <circle cx="70" cy="70" r="56" fill="#1d2027"></circle>
+        <circle cx="70" cy="70" r="54" fill="#e8674b"></circle>
+        <path d="M70 16A54 54 0 0 1 112 104 58 58 0 0 1 22 95 54 54 0 0 1 70 16Z" fill="#ff7d61"></path>
+        <g class="groove" style={`transform:rotate(${start * step}deg)`}>
+          <path d="M66 66C60 52 58 34 61 16.8A54 54 0 0 1 77.500 16.500C73 32 72 50 74 66A4.200 4.200 0 0 1 66 66Z" fill="#b83c1e"></path>
+          <path d="M66 66C60 52 58 34 61 16.800L65 16.300C62.500 34 64 52 69.500 68.500 68 68.500 66.600 67.600 66 66Z" fill="#8f2b13"></path>
+        </g>
+      </svg>
+    </div>
+    <p class="read">
+      <b>{angle}°</b>
+      <span class="shape">{shapeName(angle)}</span>
+      <span class="how">Turn the dial</span>
+    </p>
+  </div>
+</giro-toy>
+
+<style is:global>
+  giro-toy {
+    display: contents;
+  }
+  giro-toy .paper {
+    position: absolute;
+    right: calc(28 * var(--u));
+    top: calc(26 * var(--u));
+    bottom: calc(26 * var(--u));
+    width: calc(338 * var(--u));
+    overflow: hidden;
+    background: #fff;
+  }
+  giro-toy .paper svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  giro-toy .ghost,
+  giro-toy .trace {
+    fill: none;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  giro-toy .ghost {
+    stroke: #d3d8e6;
+    stroke-width: 0.7;
+  }
+  giro-toy .trace {
+    stroke: #16213e;
+    stroke-width: 1.25;
+    stroke-dasharray: 1000 2000;
+  }
+  giro-toy .dot,
+  giro-toy .lids {
+    fill: #f0714f;
+  }
+  giro-toy .tyre {
+    fill: #23262d;
+  }
+  giro-toy .body {
+    fill: #3f58ad;
+  }
+  giro-toy .back {
+    fill: #5872cb;
+  }
+  giro-toy .weave {
+    stroke: #33498f;
+    stroke-width: 0.8;
+  }
+  giro-toy .bumper {
+    fill: #b6c247;
+  }
+  giro-toy .eye,
+  giro-toy .pen {
+    fill: #fff;
+  }
+  giro-toy .pupil {
+    fill: #16181d;
+  }
+  /* Blink is asleep until there is something to draw. */
+  giro-toy .lids {
+    transform: translateY(-1.1px);
+    transition: transform 0.18s ease-out;
+  }
+  giro-toy[data-drawing] .lids {
+    transform: translateY(1.3px);
+  }
+
+  giro-toy .ctl {
+    position: absolute;
+    left: calc(28 * var(--u));
+    bottom: calc(24 * var(--u));
+    display: flex;
+    align-items: center;
+    gap: calc(18 * var(--u));
+  }
+  giro-toy .block {
+    flex: none;
+    width: calc(136 * var(--u));
+    aspect-ratio: 140 / 140;
+    border-radius: calc(35 * var(--u));
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  giro-toy .block:active {
+    cursor: grabbing;
+  }
+  giro-toy .block svg {
+    width: 100%;
+    overflow: visible;
+  }
+  giro-toy .groove {
+    transform-origin: 70px 70px;
+    transition: transform 0.12s ease-out;
+  }
+  giro-toy .read b {
+    display: block;
+    font-size: calc(68 * var(--u));
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 0.8;
+    letter-spacing: -0.02em;
+    font-feature-settings: 'tnum';
+  }
+  giro-toy .read span {
+    display: block;
+    margin-top: 0.35em;
+    font-size: max(16px, calc(19 * var(--u)));
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  giro-toy .read .shape {
+    font-weight: 700;
+  }
+  giro-toy[data-turned] .read .how {
+    visibility: hidden;
+  }
+
+  @container field (max-width: 560px) {
+    giro-toy .paper {
+      left: calc(20 * var(--u));
+      right: calc(20 * var(--u));
+      top: calc(150 * var(--u));
+      bottom: calc(184 * var(--u));
+      width: auto;
+    }
+    giro-toy .ctl {
+      left: calc(20 * var(--u));
+      bottom: calc(26 * var(--u));
+    }
+    giro-toy .block {
+      width: calc(134 * var(--u));
+    }
+  }
+</style>
+
+<script>
+  import { calm, dial } from '../lib/dial.ts';
+  import { ANGLES, detentAt, drawing, shapeName, toPath } from '../lib/giro.ts';
+
+  const STEP = 360 / ANGLES.length;
+  const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
+
+  class GiroToy extends HTMLElement {
+    index = ANGLES.indexOf(72);
+    spin = this.index * STEP; // how far the groove has turned, so it never takes the long way round
+    frame = 0;
+    ready = false;
+
+    connectedCallback() {
+      if (this.ready) return;
+      this.ready = true;
+      const knob = this.find<HTMLElement>('.block');
+      dial(knob, {
+        count: ANGLES.length,
+        at: detentAt,
+        get: () => this.index,
+        set: (i) => this.turn(i),
+      });
+      // the car draws its first shape once it can be seen
+      const seen = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        seen.disconnect();
+        if (!calm()) this.run();
+      }, { threshold: 0.6 });
+      seen.observe(this.find('.paper'));
+    }
+
+    find<T extends Element = SVGElement>(q: string): T {
+      return this.querySelector<T>(q)!;
+    }
+
+    turn(i: number) {
+      let by = (i - this.index) * STEP;
+      if (by > 180) by -= 360;
+      if (by < -180) by += 360;
+      this.spin += by;
+      this.index = i;
+      this.dataset.turned = '';
+      const angle = ANGLES[i];
+      const name = shapeName(angle);
+      const knob = this.find('.block');
+      knob.setAttribute('aria-valuenow', String(i));
+      knob.setAttribute('aria-valuetext', `${angle} degrees, ${name}`);
+      this.find<SVGGElement>('.groove').style.transform = `rotate(${this.spin}deg)`;
+      this.find('.read b').textContent = `${angle}°`;
+      this.find('.read .shape').textContent = name;
+
+      const points = drawing(angle);
+      const d = toPath(points);
+      this.find('.ghost').setAttribute('d', d);
+      this.find('.trace').setAttribute('d', d);
+      this.find('.dot').setAttribute('cx', String(points[0].x));
+      this.find('.dot').setAttribute('cy', String(points[0].y));
+      this.run();
+    }
+
+    run() {
+      cancelAnimationFrame(this.frame);
+      const angle = ANGLES[this.index];
+      const points = drawing(angle);
+      const legs = points.length - 1;
+      const trace = this.find<SVGPathElement>('.trace');
+      const car = this.find('.car');
+      const place = (x: number, y: number, heading: number, done: number) => {
+        car.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${heading.toFixed(1)})`);
+        trace.style.strokeDashoffset = String(1000 * (1 - done));
+      };
+      const home = () => {
+        delete this.dataset.drawing;
+        const last = points[legs];
+        place(last.x, last.y, 0, 1);
+      };
+      if (calm()) return home();
+
+      this.dataset.drawing = '';
+      // every shape takes about as long to draw, however many sides it has
+      const drive = angle === 0 ? 1500 : 1750 / legs;
+      const spin = angle === 0 ? 0 : 750 / legs;
+      const began = performance.now();
+      const tick = (now: number) => {
+        const t = Math.max(0, now - began); // a frame's time can be a little before began
+        const leg = Math.floor(t / (drive + spin));
+        if (leg >= legs) return home();
+        const into = t - leg * (drive + spin);
+        const f = ease(Math.min(1, into / drive));
+        const r = spin ? ease(Math.max(0, (into - drive) / spin)) : 0;
+        const [a, b] = [points[leg], points[leg + 1]];
+        place(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, (leg + r) * angle, (leg + f) / legs);
+        this.frame = requestAnimationFrame(tick);
+      };
+      this.frame = requestAnimationFrame(tick);
+    }
+  }
+  if (!customElements.get('giro-toy')) customElements.define('giro-toy', GiroToy);
+</script>

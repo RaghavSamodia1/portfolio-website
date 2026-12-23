@@ -1,0 +1,100 @@
+---
+order: 3
+name: DeadRight
+line: An app that remembers who called it.
+summary: A bet tracker for friends. It writes the bet down, gets both sides to agree who won, and keeps score. No money ever moves.
+year: '2026'
+role: Design and build
+now: Working Android app
+facts:
+  - label: Made with
+    value: React Native and Supabase
+links:
+  - text: Get the Android build
+    href: https://github.com/RaghavSamodia1/deadright/releases/latest/download/DeadRight.apk
+  - text: Source
+    href: https://github.com/RaghavSamodia1/deadright
+ground: var(--deadright)
+dark: true
+toy: deadright
+cover:
+  kind: screens
+  images:
+    - ../../assets/deadright/feed.webp
+    - ../../assets/deadright/win.webp
+    - ../../assets/deadright/home.webp
+  alt: Screens of the app. A list of open bets, a full green screen stamped CALLED IT, and the home grid.
+---
+
+import Decision from '../../components/Decision.astro';
+import Pic from '../../components/Pic.astro';
+import Screens from '../../components/Screens.astro';
+import Three from '../../components/Three.astro';
+import TryIt from '../../components/TryIt.astro';
+import deadline from '../../assets/deadright/deadline.webp';
+import feed from '../../assets/deadright/feed.webp';
+import home from '../../assets/deadright/home.webp';
+import resolve from '../../assets/deadright/resolve.webp';
+import sound from '../../assets/deadright/sound.webp';
+import win from '../../assets/deadright/win.webp';
+import zero from '../../assets/deadright/zero.webp';
+
+<Three
+  problem="Somebody says “bet you won’t”. Nobody writes it down, and a week later there are two confident versions of the same evening."
+  did="An app where you call it, your friends take sides, and at the deadline both sides confirm who was right. If they can’t agree, the group votes."
+  result="A working Android app with groups, a ledger, a cookie jar for rule-breakers and a score for how often you’re right."
+/>
+
+<Decision title="A bet you can settle">
+  “Arsenal do well” can’t be settled. So when you type a bet, the app can suggest a sharper version. Your own words stay until you tap to change them.
+
+  It also finds the deadline in your sentence, and tells you which words it read. If it got them wrong, the other choices are right there.
+
+  <Pic slot="media" src={deadline} alt="The question When do we know, with Sunday 30 May already picked and a note under it: Read 30 May from your bet. Pick another if that’s not it." />
+</Decision>
+
+<Decision title="Both sides have to agree">
+  Saying you won is only a proposal. It goes to the other side, and if they disagree the group votes on it. Nobody gets to mark their own bet.
+
+  <Pic slot="media" src={resolve} alt="The Resolve screen. A box says both sides confirm, and below it are two choices, I was right and They were right." />
+</Decision>
+
+<Decision title="Quiet cards, loud wins">
+  The whole card used to change colour with its status. A list of those read as shouting. Now every card is the same dark grey and one small label carries the status, so when the screen does turn green it means something.
+
+  <Screens
+    slot="media"
+    ground="var(--deadright)"
+    images={[
+      { src: feed, alt: 'A list of dark cards with small labels, Awaiting, Live and Disputed' },
+      { src: win, alt: 'A full green screen stamped CALLED IT, and under it, You were dead right' },
+    ]}
+  />
+</Decision>
+
+<Decision title="Never invent a number">
+  The home screen once showed £23.50 to an account whose jar was empty, and every friend’s profile opened on the same score. Now a new account says zero, and anything the app doesn’t know is a dash. A made-up number is wrong in the most convincing way.
+
+  <Pic slot="media" src={zero} alt="The top of an empty home screen. The jar says £0, nobody has slipped yet, and the streak is zero." />
+</Decision>
+
+<Decision title="You throw the coin" wide>
+  The coin settles small things. The harder you flick it, the higher it goes, and a weak flick just drops back into your hand. The result is decided before the coin leaves it, so the side that lands is the side that won. With Reduce Motion on it decides straight away, but you still get to flick it.
+</Decision>
+
+<TryIt id="deadright" name="Call it" line="Pick a side and flick the coin." />
+
+<Decision title="One home screen">
+  Five tabs became one screen of tiles. Each tile shows its number before you open it: the jar, your score, your streak, what you’re owed.
+
+  Hold down the app’s name and the same tiles become a soundboard. It used to have its own tile, then a row in a menu, and a joke isn’t worth either.
+
+  <Screens
+    slot="media"
+    ground="var(--deadright)"
+    images={[
+      { src: home, alt: 'The home grid, with the cookie jar, score, streak, groups and a New bet tile' },
+      { src: sound, alt: 'The same grid as a soundboard, with an airhorn, a drum roll and a sad trombone' },
+    ]}
+  />
+</Decision>

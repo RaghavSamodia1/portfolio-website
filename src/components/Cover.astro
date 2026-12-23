@@ -1,0 +1,82 @@
+---
+// The picture that stands for a project on the home page and at the top of its own page.
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+
+interface Props {
+  cover: CollectionEntry<'work'>['data']['cover'];
+  ground: string;
+  /** How wide the whole cover is on the page, for the browser to pick a file. */
+  sizes: string;
+  eager?: boolean;
+}
+const { cover, ground, sizes, eager = false } = Astro.props;
+const load = eager ? ({ loading: 'eager', fetchpriority: 'high' } as const) : ({ loading: 'lazy' } as const);
+const photo = cover.kind === 'photo';
+const steps = photo ? [480, 800, 1200, 1800] : [220, 440, 780];
+---
+
+<div class:list={['cover', cover.kind]} style={{ '--ground': ground, '--n': cover.images.length }}>
+  {
+    cover.images.map((image, i) => (
+      <Image
+        src={image}
+        alt={i === 0 ? cover.alt : ''}
+        widths={[...new Set([...steps.filter((w) => w < image.width), Math.min(image.width, steps.at(-1)!)])]}
+        sizes={photo ? sizes : '(max-width: 699px) 42vw, 26vw'}
+        {...load}
+      />
+    ))
+  }
+</div>
+
+<style>
+  .cover {
+    height: 100%;
+    overflow: hidden;
+    background: var(--ground);
+  }
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Phone screens stand in a row and run off the bottom edge. */
+  .screens {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 3.4%;
+    align-items: start;
+    padding: 7.5% 5.5% 0;
+  }
+  .screens img {
+    width: 100%;
+    border-radius: 5% / 2.4%;
+  }
+  /* Three would be too small to read on a phone. */
+  @media (max-width: 699px) {
+    .screens {
+      grid-template-columns: 1fr 1fr;
+    }
+    .screens img:nth-child(n + 3) {
+      display: none;
+    }
+  }
+
+  .sketches {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 6%;
+    align-items: center;
+    padding: 5% 9%;
+    background: var(--wash);
+  }
+  .sketches img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+</style>

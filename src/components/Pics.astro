@@ -1,0 +1,33 @@
+---
+// Two pictures side by side.
+interface Props {
+  caption?: string;
+}
+const { caption } = Astro.props;
+---
+
+<div class="pics"><slot /></div>
+{caption && <p>{caption}</p>}
+
+<style>
+  .pics {
+    display: grid;
+    gap: 14px;
+  }
+  @media (min-width: 600px) {
+    .pics {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  p {
+    margin-top: 10px;
+    color: var(--soft);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  @media (max-width: 899px) {
+    p {
+      padding-inline: var(--pad);
+    }
+  }
+</style>

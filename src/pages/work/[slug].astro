@@ -1,0 +1,210 @@
+---
+import { getCollection, render } from 'astro:content';
+import Contact from '../../components/Contact.astro';
+import Cover from '../../components/Cover.astro';
+import { person } from '../../config';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+  return work.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, next: work[(i + 1) % work.length] } }));
+}
+
+const { entry, next } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const facts = [{ label: 'Role', value: data.role }, { label: 'Year', value: data.year }, ...data.facts, { label: 'Now', value: data.now }];
+---
+
+<Base title={data.name} description={data.summary}>
+  <div class="page">
+    <header class:list={['top', { dark: data.dark }]} style={{ '--ground': data.ground }}>
+      <div class="wrap">
+        <nav aria-label="Main">
+          <a href={url()} class="home">{person.name}</a>
+          <a href={url('#work')}>Work</a>
+          <a href={url('#about')}>About</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <h1>{data.name}</h1>
+        <div class="intro">
+          <p class="line">{data.summary}</p>
+          <dl>
+            {
+              facts.map((f) => (
+                <div>
+                  <dt>{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+        {
+          data.links.length > 0 && (
+            <ul class="links">
+              {data.links.map((l) => (
+                <li>
+                  <a href={l.href}>{l.text}</a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </header>
+
+    <main id="main">
+      <div class:list={['hero', data.cover.kind]}>
+        <Cover cover={data.cover} ground={data.ground} sizes="100vw" eager />
+      </div>
+      <div class="wrap story"><Content /></div>
+      <a class:list={['next', { dark: next.data.dark }]} href={url(`work/${next.id}/`)} style={{ '--ground': next.data.ground }}>
+        <span class="wrap">
+          <span>Next</span>
+          <strong>{next.data.name}</strong>
+          <span>{next.data.line}</span>
+        </span>
+      </a>
+    </main>
+  </div>
+  <Contact />
+</Base>
+
+<style>
+  .page {
+    container: page / inline-size;
+  }
+  .top {
+    background: var(--ground);
+    color: #fff;
+  }
+  .dark {
+    color: var(--ink);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5em;
+    padding-top: 14px;
+    font-weight: 600;
+  }
+  nav a {
+    padding: 10px 0;
+  }
+  .home {
+    margin-right: auto;
+  }
+  @media (max-width: 480px) {
+    nav {
+      gap: 0 16px;
+      font-size: min(18px, 4.6vw);
+    }
+  }
+  h1 {
+    margin-top: clamp(36px, 6vw, 96px);
+    font-size: clamp(64px, 13.4cqi, 230px);
+    line-height: 0.82;
+    letter-spacing: -0.02em;
+  }
+  .intro {
+    display: grid;
+    gap: 26px;
+    margin-top: clamp(22px, 2.8vw, 44px);
+  }
+  .line {
+    max-width: 23em;
+    font-size: clamp(22px, 2.1vw, 31px);
+    line-height: 1.3;
+  }
+  dl {
+    display: grid;
+    gap: 7px;
+    align-content: start;
+    line-height: 1.35;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 5.6em 1fr;
+  }
+  dt {
+    font-weight: 700;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+    margin-top: 18px;
+    font-weight: 700;
+  }
+  .links a {
+    display: inline-block;
+    padding: 10px 0;
+  }
+  .top .wrap {
+    padding-bottom: clamp(28px, 3.6vw, 60px);
+  }
+  @media (min-width: 900px) {
+    .intro {
+      grid-template-columns: 58fr 42fr;
+      gap: clamp(28px, 3.6vw, 64px);
+    }
+  }
+
+  .hero.photo {
+    aspect-ratio: 16 / 10;
+    max-height: 86svh;
+    width: 100%;
+  }
+  .hero:is(.screens, .sketches) {
+    aspect-ratio: 16 / 10;
+    max-height: 78svh;
+    width: 100%;
+  }
+
+  /* the first words after the picture: problem, what I did, where it got to */
+  .story :global(.three) {
+    display: grid;
+    gap: 26px clamp(28px, 3.6vw, 64px);
+    padding-top: clamp(44px, 6vw, 96px);
+  }
+  .story :global(.three h2) {
+    font-size: clamp(26px, 2.2vw, 34px);
+  }
+  .story :global(.three p) {
+    margin-top: 8px;
+  }
+  @media (min-width: 900px) {
+    .story :global(.three) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .next {
+    display: block;
+    margin-top: clamp(72px, 9vw, 150px);
+    background: var(--ground);
+    color: #fff;
+    text-decoration: none;
+  }
+  .next.dark {
+    color: var(--ink);
+  }
+  .next .wrap {
+    display: grid;
+    padding-block: clamp(36px, 5vw, 80px);
+    font-size: clamp(19px, 1.6vw, 24px);
+  }
+  .next strong {
+    margin: 0.06em 0 0.12em;
+    font-size: clamp(56px, 9cqi, 150px);
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 0.86;
+    letter-spacing: -0.015em;
+    text-decoration: underline;
+    text-decoration-thickness: 0.05em;
+    text-underline-offset: 0.1em;
+  }
+</style>

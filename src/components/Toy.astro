@@ -1,0 +1,16 @@
+---
+import DeadRightToy from './DeadRightToy.astro';
+import GiroToy from './GiroToy.astro';
+import LimpaToy from './LimpaToy.astro';
+import TimerToy from './TimerToy.astro';
+
+interface Props {
+  id: 'giro' | 'limpa' | 'deadright' | 'timer';
+}
+const { id } = Astro.props;
+---
+
+{id === 'giro' && <GiroToy />}
+{id === 'limpa' && <LimpaToy />}
+{id === 'deadright' && <DeadRightToy />}
+{id === 'timer' && <TimerToy />}

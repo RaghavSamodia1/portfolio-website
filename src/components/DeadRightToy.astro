@@ -1,0 +1,319 @@
+---
+// DeadRight's coin: call it, flick it, and the whole field takes the colour of the result.
+const ticks = Array.from({ length: 48 }, (_, i) => i * 7.5);
+const faces = ['H', 'T'];
+const call = `call-${crypto.randomUUID().slice(0, 8)}`; // two toys on a page must not share a radio group
+---
+
+<deadright-toy>
+  <button type="button" class="coin" aria-label="Flick the coin">
+    <span class="body">
+      {
+        faces.map((letter) => (
+          <svg class={letter === 'H' ? 'front' : 'back'} viewBox="0 0 140 140" aria-hidden="true">
+            <defs>
+              <linearGradient id={`rim-${letter}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ffdd7a" />
+                <stop offset="1" stop-color="#96660f" />
+              </linearGradient>
+              <radialGradient id={`disc-${letter}`} cx="36%" cy="30%" r="78%">
+                <stop offset="0" stop-color="#ffefbe" />
+                <stop offset="55%" stop-color="#f7c846" />
+                <stop offset="100%" stop-color="#c08a22" />
+              </radialGradient>
+            </defs>
+            <circle cx="70" cy="70" r="70" fill={`url(#rim-${letter})`} />
+            <g stroke="#7a5209" stroke-width="2" opacity="0.45">
+              {ticks.map((t) => (
+                <path d="M70 2V8" transform={`rotate(${t} 70 70)`} />
+              ))}
+            </g>
+            <circle cx="70" cy="70" r="61" fill={`url(#disc-${letter})`} />
+            <circle cx="70" cy="70" r="52" fill="none" stroke="#a87a1b" stroke-width="1.5" opacity="0.45" />
+            <text x="70" y="93" text-anchor="middle" fill="#6b4708">{letter}</text>
+          </svg>
+        ))
+      }
+    </span>
+  </button>
+
+  <div class="desk">
+    <p class="tell" role="status"><span class="hint">Call it, then flick the coin.</span></p>
+    <fieldset>
+      <legend class="vh">Your call</legend>
+      <label><input type="radio" name={call} value="H" checked /><span>Heads</span></label>
+      <label><input type="radio" name={call} value="T" /><span>Tails</span></label>
+    </fieldset>
+    <p class="tally"></p>
+  </div>
+</deadright-toy>
+
+<style is:global>
+  /* A field's fill is its status, as it is on every card in the app. */
+  .field.deadright[data-result='right'] {
+    --ground: #8ae98d;
+  }
+  .field.deadright[data-result='wrong'] {
+    --ground: #fc574e;
+  }
+
+  deadright-toy {
+    display: contents;
+  }
+  deadright-toy .coin {
+    position: absolute;
+    z-index: 1;
+    right: calc(96 * var(--u));
+    top: calc(64 * var(--u));
+    width: calc(212 * var(--u));
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    perspective: calc(900 * var(--u));
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  deadright-toy .coin:active {
+    cursor: grabbing;
+  }
+  deadright-toy .body {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+  deadright-toy .body svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  deadright-toy .body .back {
+    transform: rotateX(180deg);
+  }
+  deadright-toy text {
+    font: 900 66px 'DeadRight Black', sans-serif;
+  }
+
+  deadright-toy .desk {
+    position: absolute;
+    left: calc(28 * var(--u));
+    bottom: calc(24 * var(--u));
+    width: calc(262 * var(--u));
+  }
+  deadright-toy .tell {
+    min-height: calc(46 * var(--u));
+    display: flex;
+    align-items: end;
+    font-weight: 700;
+    line-height: 1.15;
+    font-size: max(17px, calc(21 * var(--u)));
+  }
+  deadright-toy .stamp {
+    font: 900 calc(50 * var(--u)) / 0.8 'DeadRight Black', sans-serif;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  deadright-toy fieldset {
+    display: flex;
+    margin: calc(14 * var(--u)) 0 calc(8 * var(--u));
+    padding: 0;
+    border: 0;
+    max-width: calc(236 * var(--u));
+  }
+  deadright-toy label {
+    flex: 1;
+    position: relative;
+    cursor: pointer;
+  }
+  deadright-toy input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  deadright-toy label span {
+    display: grid;
+    place-items: center;
+    min-height: 48px;
+    border: 2.5px solid var(--ink);
+    font-weight: 700;
+  }
+  deadright-toy label:first-of-type span {
+    border-radius: 10px 0 0 10px;
+    border-right-width: 0;
+  }
+  deadright-toy label:last-of-type span {
+    border-radius: 0 10px 10px 0;
+    border-left-width: 0;
+  }
+  deadright-toy input:checked + span {
+    background: var(--ink);
+    color: #fff;
+  }
+  deadright-toy input:focus-visible + span {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  deadright-toy label:active span {
+    transform: scale(0.97);
+  }
+  deadright-toy .tally {
+    min-height: 1.3em;
+    font-size: max(16px, calc(17 * var(--u)));
+    line-height: 1.3;
+  }
+
+  @container field (max-width: 560px) {
+    deadright-toy .coin {
+      right: calc(50% - 86 * var(--u));
+      top: calc(150 * var(--u));
+      width: calc(172 * var(--u));
+    }
+    deadright-toy .desk {
+      left: calc(20 * var(--u));
+      right: calc(20 * var(--u));
+      bottom: calc(20 * var(--u));
+      width: auto;
+    }
+    deadright-toy .stamp {
+      font-size: calc(58 * var(--u));
+    }
+    deadright-toy fieldset {
+      max-width: none;
+    }
+  }
+</style>
+
+<script>
+  import { MIN_POWER, TAP_POWER, flight, grab, powerOf } from '../lib/coin.ts';
+  import { calm, keepTouch } from '../lib/dial.ts';
+
+  class DeadRightToy extends HTMLElement {
+    face: 'H' | 'T' = 'H';
+    flying = false;
+    right = 0;
+    wrong = 0;
+    ready = false;
+
+    connectedCallback() {
+      if (this.ready) return;
+      this.ready = true;
+      const coin = this.coin;
+      let from: number | null = null;
+      let trail: { y: number; t: number }[] = [];
+      let moved = 0;
+
+      keepTouch(coin);
+      coin.addEventListener('pointerdown', (e) => {
+        if (this.flying || e.button !== 0) return;
+        coin.setPointerCapture(e.pointerId);
+        from = e.clientY;
+        trail = [{ y: e.clientY, t: e.timeStamp }];
+        moved = 0;
+      });
+      coin.addEventListener('pointermove', (e) => {
+        if (from === null) return;
+        moved = Math.max(moved, Math.abs(e.clientY - from));
+        trail = [...trail.filter((p) => e.timeStamp - p.t < 90), { y: e.clientY, t: e.timeStamp }];
+        this.body.style.transform = `translateY(${grab(e.clientY - from)}px)`;
+      });
+      const release = (e: PointerEvent, flicked: boolean) => {
+        if (from === null) return;
+        from = null;
+        this.body.style.transform = '';
+        if (!flicked) return;
+        const [first] = trail;
+        const time = Math.max(1, e.timeStamp - first.t);
+        const power = powerOf(((first.y - e.clientY) / time) * 1000);
+        if (moved < 6) this.toss(TAP_POWER);
+        else if (power > MIN_POWER) this.toss(power);
+      };
+      coin.addEventListener('pointerup', (e) => release(e, true));
+      coin.addEventListener('pointercancel', (e) => release(e, false));
+      // Enter and Space arrive as a click with no pointer behind it
+      coin.addEventListener('click', (e) => {
+        if (e.detail === 0) this.toss(TAP_POWER);
+      });
+      this.addEventListener('change', () => this.wait());
+    }
+
+    get coin() {
+      return this.querySelector<HTMLButtonElement>('.coin')!;
+    }
+    get body() {
+      return this.querySelector<HTMLElement>('.body')!;
+    }
+    get field() {
+      return this.closest<HTMLElement>('[data-field]')!;
+    }
+    say(text: string, stamp = false) {
+      const span = document.createElement('span');
+      span.className = stamp ? 'stamp' : 'hint';
+      span.textContent = text;
+      this.querySelector('.tell')!.replaceChildren(span);
+      if (stamp && !calm())
+        span.animate([{ transform: 'scale(1.5)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 140, easing: 'ease-in' });
+    }
+    wait() {
+      if (this.flying) return;
+      delete this.field.dataset.result;
+      this.say('Flick the coin.');
+    }
+
+    async toss(power: number) {
+      if (this.flying) return;
+      this.flying = true;
+      delete this.field.dataset.result;
+      const call = this.querySelector<HTMLInputElement>('input:checked')!.value;
+      this.say(call === 'H' ? 'You called heads.' : 'You called tails.');
+      const lands: 'H' | 'T' = Math.random() < 0.5 ? 'H' : 'T'; // decided before it leaves your hand
+      const from = this.face === 'T' ? 180 : 0;
+      const to = lands === 'T' ? 180 : 0;
+
+      if (!calm()) {
+        const f = flight(power);
+        const size = this.coin.offsetWidth;
+        // heights are in coins, like the app's 140-point coin, but part of it always stays in sight
+        const rise = Math.min((f.height / 140) * size, this.coin.offsetTop + size * 0.55);
+        const time = f.up + f.down;
+        const spin = this.body.animate(
+          [{ transform: `rotateX(${from}deg)` }, { transform: `rotateX(${f.turns * 360 + to}deg)` }],
+          { duration: time, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)', fill: 'forwards' },
+        );
+        const hop = this.coin.animate(
+          [
+            { transform: 'none', easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' },
+            { transform: `translateY(${-rise}px)`, offset: f.up / time, easing: 'cubic-bezier(0.55, 0.09, 0.68, 0.53)' },
+            { transform: 'none', offset: f.up / time + (f.down / time) * 0.72, easing: 'ease-out' },
+            { transform: `translateY(${-rise * 0.07}px)`, offset: f.up / time + (f.down / time) * 0.86, easing: 'ease-in' },
+            { transform: 'none' },
+          ],
+          { duration: time },
+        );
+        await hop.finished.catch(() => undefined);
+        spin.cancel();
+      }
+
+      this.face = lands;
+      this.body.style.transform = to ? `rotateX(${to}deg)` : '';
+      this.flying = false;
+      const won = call === lands;
+      if (won) this.right++;
+      else this.wrong++;
+      this.field.dataset.result = won ? 'right' : 'wrong';
+      this.say(won ? 'Called it' : 'Womp womp', true);
+      this.querySelector('.tally')!.textContent = `${this.right} right, ${this.wrong} wrong`;
+      navigator.vibrate?.(won ? [12, 40, 12] : 30);
+    }
+  }
+  if (!customElements.get('deadright-toy')) customElements.define('deadright-toy', DeadRightToy);
+</script>

@@ -1,0 +1,95 @@
+---
+// A cut through the GIRO car, redrawn from the project's own section drawing with labels you can read.
+// Drawn to scale: 6.4 units to a millimetre, paper at y = 600.
+---
+
+<figure>
+  <svg viewBox="0 34 1000 636" role="img" aria-label="A cut through the car. The pen stands in the middle of the axle line, between the two wheels. A spring above it presses it onto the paper, and it can move 10 millimetres up and down.">
+    <rect class="paper" x="0" y="600" width="1000" height="70"></rect>
+    <g class="wheel">
+      <rect x="59" y="184" width="166" height="416" rx="24"></rect>
+      <rect x="775" y="184" width="166" height="416" rx="24"></rect>
+    </g>
+    <g class="body">
+      <rect x="250" y="302" width="195" height="27"></rect>
+      <rect x="555" y="302" width="195" height="27"></rect>
+      <path d="M445 78h16v118h-16zM445 281h16v182h-16zM539 78h16v118h-16zM539 281h16v182h-16z"></path>
+      <rect x="421" y="64" width="158" height="15"></rect>
+    </g>
+    <path class="axle" d="M24 392H976"></path>
+    <path class="pen" d="M468 130h64v455h-64z"></path>
+    <path class="nib" d="M468 585h64l-32 15z"></path>
+    <path class="grip" d="M459 220h9v115h-9zM532 220h9v115h-9z"></path>
+    <path class="spring" d="M472 88l56 7-56 7 56 7-56 7 56 7"></path>
+    <rect class="pin" x="436" y="228" width="128" height="20"></rect>
+    <circle class="dot" cx="500" cy="392" r="8"></circle>
+    <g class="lead">
+      <path d="M408 105h56"></path>
+      <path d="M586 197v83M578 197h16M578 280h16"></path>
+    </g>
+    <g class="say">
+      <text x="396" y="105" text-anchor="end">Spring</text>
+      <text x="608" y="238"><tspan x="608" dy="-0.55em">10 mm</tspan><tspan x="608" dy="1.1em">of travel</tspan></text>
+      <text x="764" y="366" text-anchor="end">Axle line</text>
+      <text x="500" y="636" text-anchor="middle">Paper</text>
+    </g>
+  </svg>
+</figure>
+
+<style>
+  figure {
+    background: var(--wash);
+  }
+  svg {
+    width: 100%;
+  }
+  .paper {
+    fill: #fff;
+  }
+  .wheel,
+  .nib,
+  .pin {
+    fill: var(--ink);
+  }
+  .body {
+    fill: var(--giro);
+  }
+  .pen {
+    fill: #bcc3d3;
+  }
+  .grip {
+    fill: #f5694b;
+  }
+  .spring {
+    fill: none;
+    stroke: #f5694b;
+    stroke-width: 6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .axle {
+    fill: none;
+    stroke: #d98a00;
+    stroke-width: 4;
+    stroke-dasharray: 14 9;
+  }
+  .dot {
+    fill: #d98a00;
+  }
+  .lead {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+  .say {
+    fill: var(--ink);
+    font-size: 42px;
+    font-weight: 600;
+    dominant-baseline: middle;
+  }
+  @media (min-width: 700px) {
+    .say {
+      font-size: 27px;
+    }
+  }
+</style>

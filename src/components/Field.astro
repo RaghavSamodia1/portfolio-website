@@ -1,0 +1,105 @@
+---
+// One flat field of colour with a project's name on it and its toy inside.
+// Everything in a field is sized in --u, so a toy keeps its proportions from a phone to a wall.
+interface Props {
+  id: 'giro' | 'limpa' | 'deadright' | 'timer';
+  name: string;
+  line: string;
+  href?: string;
+  level?: 2 | 3;
+}
+const { id, name, line, href, level = 2 } = Astro.props;
+const Heading = `h${level}` as 'h2';
+---
+
+<article class:list={['field', id]} data-field={id}>
+  <div class="in">
+    <div class="say">
+      <Heading>{name}</Heading>
+      <p>{line}</p>
+      {
+        href && (
+          <a href={href}>
+            Case study<span class="vh">: {name}</span>
+          </a>
+        )
+      }
+    </div>
+    <slot />
+  </div>
+</article>
+
+<style is:global>
+  .field {
+    position: relative;
+    container: field / size;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--ground);
+    color: #fff;
+  }
+  .field.giro {
+    --ground: var(--giro);
+  }
+  .field.limpa {
+    --ground: var(--limpa);
+  }
+  .field.deadright {
+    --ground: var(--deadright);
+    color: var(--ink);
+    transition: background-color 0.25s ease-out;
+  }
+  .field.timer {
+    --ground: var(--timer);
+  }
+
+  .field > .in {
+    --u: min(100cqw / 720, 100cqh / 340);
+    position: absolute;
+    inset: 0;
+    margin-inline: auto;
+    max-width: calc(1040 * var(--u));
+  }
+  .field .say {
+    position: absolute;
+    z-index: 3;
+    left: calc(28 * var(--u));
+    top: calc(24 * var(--u));
+    width: calc(262 * var(--u));
+  }
+  .field .say :is(h2, h3) {
+    font-size: calc(50 * var(--u));
+    line-height: 0.86;
+  }
+  .field .say p {
+    margin-top: 0.4em;
+    font-size: max(16px, calc(18 * var(--u)));
+    line-height: 1.3;
+  }
+  .field .say a {
+    display: inline-flex;
+    align-items: center;
+    min-height: max(44px, 2.4em);
+    padding-right: 0.6em;
+    font-size: max(16px, calc(18 * var(--u)));
+    line-height: 1.3;
+    font-weight: 600;
+  }
+
+  /* Phones, and half of a tablet */
+  @container field (max-width: 560px) {
+    .field > .in {
+      --u: calc(100cqw / 390);
+      max-width: none;
+    }
+    .field .say {
+      left: calc(20 * var(--u));
+      right: calc(20 * var(--u));
+      top: calc(22 * var(--u));
+      width: auto;
+    }
+    .field .say :is(h2, h3) {
+      font-size: calc(52 * var(--u));
+    }
+  }
+</style>

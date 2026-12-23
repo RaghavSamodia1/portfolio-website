@@ -1,0 +1,83 @@
+---
+// One design decision: what was decided, why, and a picture of it.
+interface Props {
+  title: string;
+  /** Picture under the text, across the page. For wide pictures. */
+  wide?: boolean;
+}
+const { title, wide = false } = Astro.props;
+---
+
+<section class:list={['decision', { wide }]}>
+  <div class="text">
+    <h2>{title}</h2>
+    <div class="body"><slot /></div>
+  </div>
+  {
+    Astro.slots.has('media') && (
+      <div class="media">
+        <slot name="media" />
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .decision {
+    display: grid;
+    gap: 24px;
+    margin-top: clamp(64px, 8vw, 136px);
+  }
+  h2 {
+    font-size: clamp(38px, 4vw, 64px);
+  }
+  .body {
+    margin-top: 16px;
+    max-width: 33em;
+  }
+  .body :global(p + p) {
+    margin-top: 0.8em;
+  }
+  .body :global(ul) {
+    display: grid;
+    gap: 0.3em;
+    margin-top: 0.7em;
+    padding-left: 1.1em;
+  }
+  .media {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    margin-inline: calc(-1 * var(--pad));
+  }
+
+  @media (min-width: 900px) {
+    .decision {
+      grid-template-columns: 38fr 62fr;
+      gap: clamp(32px, 4.4vw, 80px);
+      align-items: center;
+    }
+    .media {
+      margin-inline: 0;
+    }
+    .wide {
+      grid-template-columns: 1fr;
+      gap: clamp(28px, 3vw, 48px);
+    }
+    .wide .text {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(32px, 4.4vw, 80px);
+      align-items: end;
+    }
+    .wide .body {
+      margin-top: 0;
+    }
+    .wide .text:only-child {
+      align-items: start;
+    }
+    .wide .text:only-child .body {
+      margin-top: 0.35em;
+    }
+  }
+</style>
